@@ -430,9 +430,9 @@ function setLanguage(next,remember=false){
  document.querySelectorAll('[data-i18n-alt]').forEach(el=>{el.alt=c[el.dataset.i18nAlt]||'';});
  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{const v=c[el.dataset.i18nAria];if(v){el.setAttribute('aria-label',v);el.title=v;}});
  document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===language)));
- document.querySelectorAll('.pdf-link').forEach(el=>el.href='pdf/Alexander-Smozhankov-'+language.toUpperCase()+'.pdf?v=20261231-motion-circuit');
+ document.querySelectorAll('.pdf-link').forEach(el=>el.href='pdf/Alexander-Smozhankov-'+language.toUpperCase()+'.pdf?v=20261231-restored');
  document.querySelector('[data-nav]')?.setAttribute('aria-label',c.navAria);
- document.title='Motion Circuit | '+c.name+' — Playable Ads Developer';document.querySelector('meta[name=description]').content=c.description;
+ document.title=c.name+' — Playable Ads Developer';document.querySelector('meta[name=description]').content=c.description;
  setPlayerLabels();updateProjectCopy();updatePlayerStatus();
  if(remember){try{localStorage.setItem('portfolio-language-choice',language);}catch{}syncRoute();}
 }

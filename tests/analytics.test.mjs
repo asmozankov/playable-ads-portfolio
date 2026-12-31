@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../analytics.js',import.meta.url),'utf8');
 // Test fixtures are deliberately non-routable and never sent to any server.
 const config={websiteId:'00000000-0000-4000-8000-000000000001',trackerSrc:'https://metrics.example.invalid/script.js'};
-const base='https://asmozankov.github.io/motion-circuit/';
+const base='https://asmozankov.github.io/playable-ads-portfolio/';
 
 function harness({dataset=config,url=base,referrer='',navigator={},frame=false,optOut=false,trackerThrow=false}={}){
  const scripts=[],calls=[],listeners={};
@@ -34,7 +34,7 @@ function harness({dataset=config,url=base,referrer='',navigator={},frame=false,o
 test('disabled by default; local, iframe or privacy-restricted context never fetches tracker',()=>{
  for(const args of [
   {dataset:{}},{dataset:{...config,websiteId:'invalid'}},{dataset:{...config,trackerSrc:'http://metrics.example.invalid/script.js'}},
-  {url:'http://127.0.0.1:4173/'},{url:'https://asmozankov.github.io/other/'},{url:'https://asmozankov.github.io/playable-ads-portfolio/'},{url:base+'playables/bow.html'},
+  {url:'http://127.0.0.1:4173/'},{url:'https://asmozankov.github.io/other/'},{url:'https://asmozankov.github.io/motion-circuit/'},{url:base+'playables/bow.html'},
   {frame:true},{navigator:{doNotTrack:'1'}},{navigator:{globalPrivacyControl:true}},{optOut:true}
  ]){
   const h=harness(args);
@@ -55,18 +55,18 @@ test('one pageview, production-only configuration, no sensitive unrelated query,
  h.load();await h.settle();
  assert.equal(h.calls.length,1);
  assert.equal(h.calls[0].name,undefined);
- assert.equal(h.calls[0].url,'/motion-circuit/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio&project=claw&lang=en');
+ assert.equal(h.calls[0].url,'/playable-ads-portfolio/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio&project=claw&lang=en');
  assert.equal(h.calls[0].referrer,'https://example.org');
  h.location.hash='contact';h.load();await h.settle();
  assert.equal(h.calls.length,1,'no repeat pageview on duplicate script load callback');
 });
 
-test('new canonical path accepts trailing slash, bare slug and index document; old path is blocked',async()=>{
+test('restored canonical path accepts trailing slash, bare slug and index document; temporary path is blocked',async()=>{
  for(const url of [base,base.slice(0,-1),base+'index.html']){
   const h=harness({url});assert.equal(h.scripts.length,1);h.load();await h.settle();
-  assert.equal(h.calls[0].url,'/motion-circuit/');
+  assert.equal(h.calls[0].url,'/playable-ads-portfolio/');
  }
- assert.equal(harness({url:'https://asmozankov.github.io/playable-ads-portfolio/'}).scripts.length,0);
+ assert.equal(harness({url:'https://asmozankov.github.io/motion-circuit/'}).scripts.length,0);
 });
 
 test('early demo start is queued, event tracks exactly once and only known values are accepted',async()=>{
@@ -115,5 +115,5 @@ test('blocked or failing tracker never breaks interactions',async()=>{
 test('obvious identifiers in UTM values and unsupported deep-link parameters are excluded',async()=>{
  const h=harness({url:base+'?utm_source=visitor%40example.org&utm_campaign=portfolio&utm_content=+375291234567&project=unknown&lang=xx'});
  h.load();await h.settle();
- assert.equal(h.calls[0].url,'/motion-circuit/?utm_campaign=portfolio');
+ assert.equal(h.calls[0].url,'/playable-ads-portfolio/?utm_campaign=portfolio');
 });

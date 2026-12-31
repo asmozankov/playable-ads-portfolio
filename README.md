@@ -1,10 +1,10 @@
-# Motion Circuit | Alexander Smozhankov — Playable Ads Developer
+# Alexander Smozhankov — Playable Ads Developer
 
 A bilingual portfolio with eight playable ads, project breakdowns and downloadable Russian and English PDF portfolios.
 
 ## Website
 
-Live portfolio: https://asmozankov.github.io/motion-circuit/
+Live portfolio: https://asmozankov.github.io/playable-ads-portfolio/
 
 ## Experience
 

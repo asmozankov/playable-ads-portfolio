@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 const {readFile}=require('fs/promises');
 const {resolve,dirname,extname,sep}=require('path');
 const root=resolve(__dirname,'..');
-const base='http://portfolio.local/motion-circuit/';
+const base='http://portfolio.local/playable-ads-portfolio/';
 const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
 async function setup(w,h,locale){
  const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -62,7 +62,8 @@ test('one project picker, route, case and preview stay together without loading 
  try {
   assert.equal(await page.locator('#project-tabs,[data-case-step],#previous-project,#next-project,#copy-case,#copy-status').count(),0);
   assert.equal(await page.locator('.case-actions button').count(),1);
-  assert.match(await page.title(),/^Motion Circuit \| /);
+  assert.match(await page.title(),/Playable Ads Developer$/);
+  assert.doesNotMatch(await page.title(),/Motion Circuit/);
   const picker=page.locator('#project-select');
   assert.equal(await picker.locator('option').count(),8);
   assert.match((await picker.locator('option').allTextContents()).join(' '),/Zombie Miner: Harvest.*Zombie Miner: Multipliers/);
@@ -81,7 +82,8 @@ test('one project picker, route, case and preview stay together without loading 
   assert.equal(await page.locator('html').getAttribute('lang'),'ru');
   assert.equal(await page.locator('#copy-case,#copy-status').count(),0);
   assert.equal(await page.locator('.case-actions button').count(),1);
-  assert.match(await page.title(),/^Motion Circuit \| /);
+  assert.match(await page.title(),/Playable Ads Developer$/);
+  assert.doesNotMatch(await page.title(),/Motion Circuit/);
   await page.locator('#case-play').click();
   assert.equal(await page.locator('#game-cover').evaluate(el=>el===document.activeElement),true);
   assert.equal(requests.filter(p=>p.startsWith('playables/')).length,0);
