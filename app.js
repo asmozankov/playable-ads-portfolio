@@ -266,11 +266,12 @@ function setLanguage(next,remember=false){
  if(remember){try{localStorage.setItem('portfolio-language-choice',language);}catch{}}
 }
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>setLanguage(el.dataset.lang,true)));setLanguage(language);
-function startProject(){
+function startProject(source='cover'){
  if(isPlaying)return;
  isPlaying=true;isLoading=true;cover.hidden=true;frame.hidden=false;
  frame.src=`playables/${projects[currentIndex].id}.html`;
  updatePlayerStatus();
+ window.portfolioAnalytics?.demoStart(projects[currentIndex].id,language,source);
 }
 function stopProject(){
  isPlaying=false;isLoading=false;frame.hidden=true;frame.src='about:blank';cover.hidden=false;
@@ -286,7 +287,7 @@ function selectProject(index,{animate=true,continuePlaying=isPlaying}={}){
  surround.style.setProperty('--project-bg',project.bg);
  updateProjectCopy();updatePlayerStatus();
  if(animate&&!reducedMotion.matches){screenTransition?.cancel();screenTransition=screen.animate([{opacity:.4,transform:'translateX(9px)'},{opacity:1,transform:'translateX(0)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});}
- if(continuePlaying)startProject();
+ if(continuePlaying)startProject('switch');
 }
 let coverPointer=null,lastSwipeAt=-Infinity;
 cover.addEventListener('pointerdown',event=>{if(event.isPrimary)coverPointer={x:event.clientX,y:event.clientY};});
@@ -301,7 +302,7 @@ grid.querySelectorAll('[data-project]').forEach(button=>button.addEventListener(
 projectSelect.addEventListener('change',()=>selectProject(projects.findIndex(project=>project.id===projectSelect.value),{continuePlaying:false}));
 grid.addEventListener('keydown',event=>{const offsets={ArrowLeft:-1,ArrowRight:1};let next;if(event.key in offsets)next=currentIndex+offsets[event.key];else if(event.key==='Home')next=0;else if(event.key==='End')next=projects.length-1;else return;event.preventDefault();selectProject(next);grid.querySelector('[aria-selected=true]').focus();});
 frame.addEventListener('load',()=>{if(isPlaying&&frame.getAttribute('src')!=='about:blank'){isLoading=false;updatePlayerStatus();}});
-document.querySelector('#restart').addEventListener('click',()=>{if(!isPlaying)return;isLoading=true;frame.src=`playables/${projects[currentIndex].id}.html`;updatePlayerStatus();});
+document.querySelector('#restart').addEventListener('click',()=>{if(!isPlaying)return;isLoading=true;frame.src=`playables/${projects[currentIndex].id}.html`;updatePlayerStatus();window.portfolioAnalytics?.demoStart(projects[currentIndex].id,language,'restart');});
 document.querySelector('#rotate').addEventListener('click',()=>surround.classList.toggle('is-landscape'));
 function setExpanded(expanded){
  isExpanded=expanded;consoleEl.classList.toggle('is-expanded',expanded);document.body.classList.toggle('console-expanded',expanded);document.querySelector('#console-backdrop').hidden=!expanded;
@@ -311,7 +312,7 @@ function setExpanded(expanded){
 document.querySelector('#expand').addEventListener('click',()=>setExpanded(!isExpanded));
 document.querySelector('#console-backdrop').addEventListener('click',()=>setExpanded(false));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&isExpanded)setExpanded(false);if(event.key==='Tab'&&isExpanded){const controls=[...consoleEl.querySelectorAll('button:not(:disabled),iframe:not([hidden])')].filter(el=>!el.hidden);const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
-document.querySelector('#case-play').addEventListener('click',()=>{startProject();document.querySelector('#work').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});document.querySelector('#expand').focus({preventScroll:true});});
+document.querySelector('#case-play').addEventListener('click',()=>{startProject('case');document.querySelector('#work').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});document.querySelector('#expand').focus({preventScroll:true});});
 const linkedProject=projects.findIndex(project=>project.id===new URLSearchParams(location.search).get('project'));
 selectProject(linkedProject<0?0:linkedProject,{animate:false,continuePlaying:false});
 const brandShelf=document.querySelector('#brand-shelf'),brandMotion=document.querySelector('#brand-motion');
