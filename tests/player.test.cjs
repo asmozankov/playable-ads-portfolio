@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 const {readFile}=require('fs/promises');
 const {resolve,dirname,extname,sep}=require('path');
 const root=resolve(__dirname,'..');
-const base='http://portfolio.local/';
+const base='http://portfolio.local/motion-circuit/';
 const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
 async function setup(w,h,locale){
  const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -15,8 +15,9 @@ async function setup(w,h,locale){
  const requests=[];
  await context.route('**/*',async r=>{
   const u=new URL(r.request().url());
-  if(u.origin!==new URL(base).origin)return r.abort();
-  const rel=decodeURIComponent(u.pathname.slice(1)||'index.html');
+  const prefix=new URL(base).pathname;
+  if(u.origin!==new URL(base).origin||!u.pathname.startsWith(prefix))return r.abort();
+  const rel=decodeURIComponent(u.pathname.slice(prefix.length)||'index.html');
   requests.push(rel);
   const target=resolve(root,rel);if(!target.startsWith(root+sep))return r.abort();
   try{await r.fulfill({body:await readFile(target),contentType:type[extname(target)]});}
@@ -59,12 +60,14 @@ test('404 cannot be shown as running; retry creates fresh player',async()=>{
 test('one project picker, route, case and preview stay together without loading another demo',async()=>{
  const {browser,page,requests}=await setup(1440,900,'en-US');
  try {
-  assert.equal(await page.locator('#project-tabs,[data-case-step],#previous-project,#next-project').count(),0);
+  assert.equal(await page.locator('#project-tabs,[data-case-step],#previous-project,#next-project,#copy-case,#copy-status').count(),0);
+  assert.equal(await page.locator('.case-actions button').count(),1);
+  assert.match(await page.title(),/^Motion Circuit \| /);
   const picker=page.locator('#project-select');
   assert.equal(await picker.locator('option').count(),8);
   assert.match((await picker.locator('option').allTextContents()).join(' '),/Zombie Miner: Harvest.*Zombie Miner: Multipliers/);
   const visited=await page.evaluate(()=>history.length);
-  for(const id of ['bl','statec','farm','multipliers','claw']){
+  for(const id of ['bow','bl','wwh','tank','statec','farm','multipliers','claw']){
    await picker.selectOption(id);
    assert.equal(await page.locator('#case-title').textContent(),await picker.locator('option:checked').textContent());
    const actionTitle=await page.locator('#showcase-project-title').textContent();
@@ -76,6 +79,9 @@ test('one project picker, route, case and preview stay together without loading 
   assert.equal(new URL(page.url()).searchParams.get('lang'),'ru');
   await page.reload();assert.equal(await picker.inputValue(),'claw');
   assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+  assert.equal(await page.locator('#copy-case,#copy-status').count(),0);
+  assert.equal(await page.locator('.case-actions button').count(),1);
+  assert.match(await page.title(),/^Motion Circuit \| /);
   await page.locator('#case-play').click();
   assert.equal(await page.locator('#game-cover').evaluate(el=>el===document.activeElement),true);
   assert.equal(requests.filter(p=>p.startsWith('playables/')).length,0);

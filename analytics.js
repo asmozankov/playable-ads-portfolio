@@ -7,7 +7,7 @@
  const languages=new Set(['ru','en']);
  const sources=new Set(['cover','case','switch','restart']);
  const siteOrigin='https://asmozankov.github.io';
- const sitePath='/playable-ads-portfolio/';
+ const sitePath='/motion-circuit/';
  const utmKeys=new Set(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','utm_source_platform','utm_creative_format','utm_marketing_tactic']);
  const privacyBlocked=()=>{
   const navigator=windowRef.navigator;

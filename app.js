@@ -12,9 +12,6 @@ const copy={
     "errorHelp": "Проверьте соединение и попробуйте ещё раз.",
     "retryDemo": "Повторить запуск",
     "cancelDemo": "Вернуться к превью",
-    "copyCase": "Скопировать ссылку",
-    "copiedCase": "Ссылка скопирована",
-    "copyPrompt": "Скопируйте ссылку:",
     "caseDecision": "Одна покупка в игре",
     "caseDecisionBow": "За 100 монет к машине добавляется секция и становится доступен старт боя.",
     "name": "Александр Сможанков",
@@ -79,9 +76,6 @@ const copy={
     "errorHelp": "Check your connection and try again.",
     "retryDemo": "Try again",
     "cancelDemo": "Back to preview",
-    "copyCase": "Copy case link",
-    "copiedCase": "Link copied",
-    "copyPrompt": "Copy this link:",
     "caseDecision": "A single in-game purchase",
     "caseDecisionBow": "Spending 100 coins adds a vehicle section and unlocks the start of battle.",
     "name": "Alexander Smozhankov",
@@ -412,13 +406,11 @@ const initialParams=new URLSearchParams(location.search);
 let language=langOf(initialParams.get('lang'))||savedLanguage()||(prefersRussian?'ru':'en');
 let currentIndex=indexOfId(initialParams.get('project'));
 let playerState='idle',loadTimer=null,attempt=0,isExpanded=false,inerted=[];
-let copyTimer=null,copyGeneration=0;
 const t=()=>copy[language], current=()=>projects[currentIndex];
 const text=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
 const hide=(id,flag)=>{const el=$(id);if(el)el.hidden=flag;};
 picker.replaceChildren(...projects.map(project=>new Option(project.title,project.id)));
 
-function projectURL(){return new URL('cases/'+current().id+'-'+language+'.html',document.baseURI).href;}
 function syncRoute(){
  const u=new URL(location.href);u.searchParams.set('project',current().id);u.searchParams.set('lang',language);
  // Selecting a project is editing a viewer, not navigating a sequence of documents.
@@ -438,9 +430,9 @@ function setLanguage(next,remember=false){
  document.querySelectorAll('[data-i18n-alt]').forEach(el=>{el.alt=c[el.dataset.i18nAlt]||'';});
  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{const v=c[el.dataset.i18nAria];if(v){el.setAttribute('aria-label',v);el.title=v;}});
  document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===language)));
- document.querySelectorAll('.pdf-link').forEach(el=>el.href='pdf/Alexander-Smozhankov-'+language.toUpperCase()+'.pdf?v=20261231');
+ document.querySelectorAll('.pdf-link').forEach(el=>el.href='pdf/Alexander-Smozhankov-'+language.toUpperCase()+'.pdf?v=20261231-motion-circuit');
  document.querySelector('[data-nav]')?.setAttribute('aria-label',c.navAria);
- document.title=c.name+' — Playable Ads Developer';document.querySelector('meta[name=description]').content=c.description;
+ document.title='Motion Circuit | '+c.name+' — Playable Ads Developer';document.querySelector('meta[name=description]').content=c.description;
  setPlayerLabels();updateProjectCopy();updatePlayerStatus();
  if(remember){try{localStorage.setItem('portfolio-language-choice',language);}catch{}syncRoute();}
 }
@@ -451,8 +443,6 @@ function updateProjectCopy(){
  text('player-instruction',p.demo[language]);for(const k of ['mechanic','loop','interaction'])text('case-'+k,d[k]);
  const tags=$('case-tags');if(tags)tags.replaceChildren(...d.tags.slice(1).map(label=>{const e=document.createElement('span');e.textContent=label;return e;}));
  hide('case-decision',p.id!=='bow');
- const label=$('copy-case')?.querySelector('[data-i18n]');if(label)label.textContent=t().copyCase;
- ++copyGeneration;clearTimeout(copyTimer);text('copy-status','');
  cover.dataset.coverProject=p.id;cover.setAttribute('aria-label',t().play+' '+p.title);
  const image=$('cover-image'),src='assets/'+p.id+'.jpg';if(image.getAttribute('src')!==src)image.src=src;image.alt='';
  surround.style.setProperty('--project-bg',p.bg);frame.title=p.title+' — '+t().frameLabel;
@@ -568,14 +558,6 @@ for(const id of ['stop','player-cancel'])$(id).addEventListener('click',()=>{sto
 $('rotate').addEventListener('click',()=>{surround.classList.toggle('is-landscape');updatePlayerStatus();});
 $('expand').addEventListener('click',()=>setExpanded(!isExpanded));$('console-backdrop').addEventListener('click',()=>setExpanded(false));
 $('case-play')?.addEventListener('click',e=>{e.preventDefault();goToPlayer();});
-$('copy-case')?.addEventListener('click',async()=>{
- const token=++copyGeneration,url=projectURL(),c=t();
- try{
-  await navigator.clipboard.writeText(url);if(token!==copyGeneration)return;
-  const label=$('copy-case').querySelector('[data-i18n]');if(label)label.textContent=c.copiedCase;text('copy-status',c.copiedCase);
-  clearTimeout(copyTimer);copyTimer=setTimeout(()=>{if(label)label.textContent=t().copyCase;text('copy-status','');},2200);
- }catch{if(token===copyGeneration)window.prompt(c.copyPrompt,url);}
-});
 window.addEventListener('popstate',()=>{
  const params=new URLSearchParams(location.search);
  selectProject(indexOfId(params.get('project')),false);
