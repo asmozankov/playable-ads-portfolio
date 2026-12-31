@@ -1,0 +1,9 @@
+/* Static, script-free entry for each share link. All copy and deep links are per case. */
+:root{color-scheme:light;font:400 16px/1.5 Onest,Arial,sans-serif;background:#f5f6f3;color:#17232c;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}main{width:min(980px,calc(100% - 40px));margin:0 auto;padding:clamp(28px,6vw,80px) 0}
+p,h1{margin:0}main>p:first-child{padding-bottom:14px;border-bottom:1px solid #cbd2d1;margin-bottom:clamp(24px,4.5vw,55px);font-size:.875rem;font-weight:600}
+h1{font:650 clamp(32px,5.5vw,67px)/1.13 Unbounded,Arial,sans-serif;letter-spacing:-.04em;overflow-wrap:anywhere}
+h1+p{font-size:clamp(16px,1.8vw,22px);line-height:1.55;max-width:62ch;margin:.8rem 0 1.65rem;color:#45545e}
+img{display:block;width:100%;height:auto;background:#152631}
+a{display:inline-flex;align-items:center;margin-top:1.15rem;padding:.7rem 1rem;min-height:44px;background:#ff7848;color:#17232c;font-weight:650;text-decoration:none;border-radius:4px}a:hover{text-decoration:underline;text-underline-offset:3px}a:focus-visible{outline:3px solid #147ac3;outline-offset:3px}
+::selection{background:#ffbc9b;color:#17232c}
